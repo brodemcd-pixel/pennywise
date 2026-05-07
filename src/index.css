@@ -1,0 +1,53 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Raleway:wght@500;600;700&display=swap');
+
+/* Global reset and base styles - mobile-first */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --color-primary: #c9a9a6;
+  --color-primary-dark: #9f7f7a;
+  --color-success: #8ca883;
+  --color-warning: #c9a36a;
+  --color-danger: #d48c82;
+  --color-bg: #faf8f5;
+  --color-surface: #ffffff;
+  --color-border: #e8e3dd;
+  --color-text: #4a4441;
+  --color-text-secondary: #8f8780;
+  --radius: 18px;
+  --shadow: 0 8px 24px -18px rgba(74, 68, 65, 0.24);
+  --shadow-md: 0 16px 36px -24px rgba(74, 68, 65, 0.28);
+}
+
+html, body {
+  font-family: 'Instrument Sans', 'Segoe UI', sans-serif;
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background:
+    radial-gradient(circle at top right, rgba(201, 169, 166, 0.16), transparent 28%),
+    linear-gradient(180deg, #faf8f5 0%, #f4efe8 100%);
+}
+
+h1, h2, h3 {
+  font-family: 'Raleway', 'Instrument Sans', sans-serif;
+  letter-spacing: -0.02em;
+}
+
+button {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+input, select, textarea {
+  font-family: inherit;
+  font-size: 16px;
+}

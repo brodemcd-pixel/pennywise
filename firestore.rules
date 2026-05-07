@@ -1,0 +1,84 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isHouseholdMember(userId) {
+      let memberDoc = /databases/$(database)/documents/users/$(request.auth.uid)/settings/main;
+      return exists(memberDoc) &&
+        get(memberDoc).data.keys().hasAll(['householdOwnerId']) &&
+        get(memberDoc).data.householdOwnerId == userId;
+    }
+
+    function canAccessUserData(userId) {
+      return isSignedIn() && (request.auth.uid == userId || isHouseholdMember(userId));
+    }
+
+    function validSettingsKeys() {
+      return request.resource.data.keys().hasOnly([
+        'accounts',
+        'annualFixedExpenses',
+        'budgetLeft',
+        'budgetStartMonthKey',
+        'categoryBudgets',
+        'createdAt',
+        'creditCardDueDays',
+        'creditCardPaidOff',
+        'creditCardPayoffExpenseIds',
+        'fixedExpenses',
+        'householdCode',
+        'householdOwnerId',
+        'investingBalance',
+        'monthlyBudgetOverrides',
+        'openingBalances',
+        'personalAllocations',
+        'setupComplete',
+      ]);
+    }
+
+    function validHouseholdMetadataWrite(userId) {
+      return request.auth.uid == userId ||
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny(['householdCode', 'householdOwnerId', 'setupComplete']);
+    }
+
+    function validHouseholdCodeDoc() {
+      return request.resource.data.keys().hasOnly(['ownerUid']) &&
+        request.resource.data.ownerUid is string &&
+        request.resource.data.ownerUid.size() > 0;
+    }
+
+    match /users/{userId}/settings/main {
+      allow read: if canAccessUserData(userId);
+      allow create: if request.auth.uid == userId &&
+        validSettingsKeys();
+      allow update: if canAccessUserData(userId) &&
+        validSettingsKeys() &&
+        validHouseholdMetadataWrite(userId);
+      allow delete: if request.auth.uid == userId;
+    }
+
+    match /users/{userId}/{document=**} {
+      allow read, write: if canAccessUserData(userId);
+    }
+
+    match /householdCodes/{code} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() &&
+        validHouseholdCodeDoc() &&
+        request.auth.uid == request.resource.data.ownerUid &&
+        code == code.lower() &&
+        code.size() == 8;
+      allow update, delete: if isSignedIn() &&
+        validHouseholdCodeDoc() &&
+        resource.data.ownerUid == request.auth.uid &&
+        request.resource.data.ownerUid == resource.data.ownerUid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

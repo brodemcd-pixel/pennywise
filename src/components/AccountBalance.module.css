@@ -1,0 +1,161 @@
+.card {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.625rem;
+}
+
+.icon {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.auditBadge {
+  font-size: 0.65rem;
+  color: var(--color-primary);
+  background: #e8f0fe;
+  padding: 1px 6px;
+  border-radius: 10px;
+  font-weight: 500;
+  width: fit-content;
+}
+
+.balanceRow {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.balance {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: -0.02em;
+}
+
+.balance.negative {
+  color: var(--color-danger);
+}
+
+.auditBtn {
+  font-size: 0.75rem;
+  color: var(--color-primary);
+  background: none;
+  border: 1px solid var(--color-primary);
+  border-radius: 6px;
+  padding: 0.25rem 0.625rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.actionsRow {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.375rem;
+}
+
+.recalculateBtn {
+  font-size: 0.75rem;
+  color: var(--color-text-secondary);
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  padding: 0.25rem 0.625rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.recalculateBtn:disabled {
+  opacity: 0.6;
+}
+
+.hint {
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.warning {
+  font-size: 0.75rem;
+  color: #92400e;
+  background: #fef3c7;
+  border-radius: 6px;
+  padding: 0.375rem 0.625rem;
+  margin-top: 0.125rem;
+}
+
+/* Audit override input row */
+.auditRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.dollarSign {
+  font-size: 1rem;
+  color: var(--color-text-secondary);
+  flex-shrink: 0;
+}
+
+.auditInput {
+  flex: 1;
+  padding: 0.5rem 0.625rem;
+  border: 1.5px solid var(--color-primary);
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--color-text);
+  min-width: 0;
+}
+
+.auditInput:focus {
+  outline: none;
+}
+
+.saveBtn {
+  padding: 0.5rem 0.875rem;
+  background: var(--color-primary);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.saveBtn:disabled {
+  opacity: 0.6;
+}
+
+.cancelBtn {
+  padding: 0.5rem 0.75rem;
+  background: none;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  font-size: 0.875rem;
+  white-space: nowrap;
+}

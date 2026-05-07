@@ -1,0 +1,631 @@
+.page {
+  padding: 1rem 1rem 8rem;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.loading {
+  display: flex;
+  justify-content: center;
+  padding: 3rem 1rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.savedToast {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-success);
+  background: #eef4ea;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+}
+
+.pageToggle {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--color-primary-dark);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.section {
+  background: var(--color-surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  margin-bottom: 1rem;
+  overflow: hidden;
+}
+
+.sectionHeaderButton {
+  width: 100%;
+  border: none;
+  background: transparent;
+}
+
+.sectionHeader {
+  padding: 0.9rem 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.sectionTitle {
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.sectionToggle {
+  font-size: 0.75rem;
+  color: var(--color-primary-dark);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.sectionBody {
+  border-top: 1px solid var(--color-border);
+  padding: 0.2rem 0;
+}
+
+.priorityGroup {
+  padding: 0.9rem 1rem 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.priorityGroup:last-child {
+  border-bottom: none;
+}
+
+.priorityGroupHeader {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  margin-bottom: 0.6rem;
+}
+
+.priorityGroupTitle {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.priorityGroupSubtitle {
+  font-size: 0.76rem;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.row,
+.inlineRow,
+.feRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.row:last-child,
+.inlineRow:last-child,
+.feRow:last-child {
+  border-bottom: none;
+}
+
+.rowLabel,
+.inlineLabel {
+  font-size: 0.92rem;
+  color: var(--color-text);
+  flex: 1;
+}
+
+.rowNote {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.inlineValue {
+  background: #f7f3ef;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.4rem 0.7rem;
+  color: var(--color-primary-dark);
+  font-size: 0.84rem;
+  font-weight: 600;
+}
+
+.inlineEdit {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.inlinePrefix,
+.inlineSuffix {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.inlineInput,
+.feInput,
+.feSelect {
+  width: 100%;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fbf8f4;
+  color: var(--color-text);
+  font-size: 0.88rem;
+}
+
+.inlineInput {
+  width: 110px;
+  text-align: right;
+}
+
+.inlineSave,
+.inlineCancel,
+.feEditBtn,
+.feDeleteBtn,
+.copyBtn,
+.unlinkBtn,
+.signOutBtn,
+.addFeBtn,
+.feSaveBtn,
+.feCancelBtn {
+  border-radius: 999px;
+  padding: 0.42rem 0.78rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.inlineSave,
+.feSaveBtn,
+.copyBtn {
+  border: none;
+  background: var(--color-primary-dark);
+  color: white;
+}
+
+.inlineCancel,
+.feCancelBtn {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.priorityList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0;
+}
+
+.priorityCard {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.95rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #fffdfb 0%, #f8f3ee 100%);
+  box-shadow: var(--shadow);
+}
+
+.priorityHandle {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-text-secondary);
+}
+
+.priorityLabel {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.feLeft {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  flex: 1;
+}
+
+.feName {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.feAmt,
+.feDue,
+.householdLabel {
+  font-size: 0.78rem;
+  color: var(--color-text-secondary);
+}
+
+.feButtons,
+.feActions,
+.codeRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.feEditBtn,
+.addFeBtn {
+  border: 1px solid var(--color-border);
+  background: #f7f3ef;
+  color: var(--color-primary-dark);
+}
+
+.feDeleteBtn,
+.unlinkBtn,
+.signOutBtn {
+  border: 1px solid rgba(212, 140, 130, 0.4);
+  background: transparent;
+  color: var(--color-danger);
+}
+
+.feEditForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem 1rem 1rem;
+  border-top: 1px solid var(--color-border);
+}
+
+.feRowStack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.feCheckLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.84rem;
+  color: var(--color-text);
+}
+
+.feCheckLabel input {
+  accent-color: var(--color-primary-dark);
+}
+
+.householdOwner,
+.householdMember,
+.signOutSection {
+  padding: 1rem;
+}
+
+.exportCard {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.managerCard {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.managerIntro,
+.listIntro,
+.listEmpty,
+.managerLockedNote {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.staticList {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.staticRow,
+.listRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.75rem 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fbf8f4;
+}
+
+.staticLabel,
+.listValue {
+  font-size: 0.9rem;
+  color: var(--color-text);
+}
+
+.staticBadge {
+  border-radius: 999px;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+  background: #f1e7de;
+}
+
+.listBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+}
+
+.listHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.listTitle {
+  margin: 0 0 0.2rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.listActions,
+.managerFieldGrid {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.managerFieldGrid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.listEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.85rem;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fbf8f4;
+}
+
+.managerLockedRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.debugCard {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.debugIntro,
+.debugNote {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.debugGrid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.debugPanel {
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: #fbf8f4;
+  padding: 0.85rem 0.95rem;
+}
+
+.debugPanelTitle {
+  margin: 0 0 0.6rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.debugRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.38rem 0;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+.debugRow:last-child {
+  border-bottom: none;
+}
+
+.debugRowStrong {
+  font-weight: 700;
+}
+
+.debugRowLabelWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.debugRowValue {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.debugBadge {
+  border-radius: 999px;
+  padding: 0.18rem 0.45rem;
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.debugBadge_included {
+  background: #e6f4ea;
+  color: #137333;
+}
+
+.debugBadge_excluded {
+  background: #f7f3ef;
+  color: var(--color-text-secondary);
+}
+
+.debugHighlight {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.8rem;
+  border-radius: 14px;
+  background: white;
+  border: 1px solid var(--color-border);
+  margin-bottom: 0.5rem;
+}
+
+.debugHighlightLabel {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-text-secondary);
+}
+
+.debugHighlightValue {
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.debugHighlightHint {
+  font-size: 0.8rem;
+  color: var(--color-text-secondary);
+}
+
+.debugPositive {
+  color: #137333;
+}
+
+.debugNegative {
+  color: var(--color-danger);
+}
+
+.debugNotes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.exportIntro {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--color-text-secondary);
+}
+
+.exportGrid {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.exportField {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.exportLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.exportSelect,
+.exportInput {
+  width: 100%;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #fbf8f4;
+  color: var(--color-text);
+  font-size: 0.9rem;
+}
+
+.exportActions {
+  display: flex;
+  justify-content: flex-start;
+}
+
+.exportBtn {
+  border: none;
+  border-radius: 999px;
+  padding: 0.7rem 1rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+  background: var(--color-primary-dark);
+  color: white;
+}
+
+.exportBtn:disabled {
+  opacity: 0.6;
+}
+
+.exportError {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--color-danger);
+}
+
+.linkCode {
+  font-family: monospace;
+  font-size: 1.15rem;
+  letter-spacing: 0.1em;
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+.signOutSection {
+  display: flex;
+  justify-content: center;
+}

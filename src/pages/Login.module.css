@@ -101,7 +101,7 @@
   font-size: 0.875rem;
   text-align: center;
   padding: 0.5rem;
-  background: #fce8e6;
+  background: rgba(248, 113, 113, 0.1);
   border-radius: 6px;
 }
 

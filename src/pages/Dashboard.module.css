@@ -207,7 +207,7 @@
 .paidBadge {
   font-size: 0.65rem;
   color: var(--color-success);
-  background: #e6f4ea;
+  background: rgba(52, 211, 153, 0.1);
   padding: 1px 6px;
   border-radius: 8px;
   font-weight: 600;
@@ -358,18 +358,18 @@
 }
 
 .reconDifference_green {
-  background: #e8f5e9;
-  border-color: #a5d6a7;
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.25);
 }
 
 .reconDifference_yellow {
-  background: #fff8e1;
-  border-color: #ffd54f;
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.25);
 }
 
 .reconDifference_red {
-  background: #fdecea;
-  border-color: #ef9a9a;
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.25);
 }
 
 .reconDifferenceLabel {

@@ -41,7 +41,7 @@
 .metBadge {
   font-size: 0.65rem;
   color: var(--color-success);
-  background: #e6f4ea;
+  background: rgba(52, 211, 153, 0.1);
   padding: 2px 7px;
   border-radius: 10px;
   font-weight: 600;

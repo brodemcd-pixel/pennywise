@@ -49,7 +49,7 @@
 .categoryTag {
   font-size: 0.65rem;
   color: var(--color-primary);
-  background: #e8f0fe;
+  background: var(--color-primary-muted);
   padding: 1px 6px;
   border-radius: 8px;
   white-space: nowrap;
@@ -275,7 +275,7 @@
 .cardTag {
   font-size: 0.65rem;
   color: var(--color-primary);
-  background: #e8f0fe;
+  background: var(--color-primary-muted);
   padding: 1px 6px;
   border-radius: 8px;
   white-space: nowrap;

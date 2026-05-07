@@ -4,8 +4,8 @@
   "description": "Personal budget tracker for managing accounts, categories, and paychecks.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#faf8f5",
-  "theme_color": "#c9a9a6",
+  "background_color": "#0f1419",
+  "theme_color": "#0f1419",
   "icons": [
     {
       "src": "/icon-192.png",

@@ -31,7 +31,7 @@
   font-size: 0.8rem;
   font-weight: 600;
   color: var(--color-success);
-  background: #eef4ea;
+  background: rgba(52, 211, 153, 0.1);
   padding: 0.25rem 0.625rem;
   border-radius: 999px;
 }
@@ -148,7 +148,7 @@
 }
 
 .inlineValue {
-  background: #f7f3ef;
+  background: var(--color-surface-elevated);
   border: 1px solid var(--color-border);
   border-radius: 999px;
   padding: 0.4rem 0.7rem;
@@ -176,7 +176,7 @@
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fbf8f4;
+  background: var(--color-surface-elevated);
   color: var(--color-text);
   font-size: 0.88rem;
 }
@@ -231,7 +231,7 @@
   padding: 0.95rem 1rem;
   border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: linear-gradient(180deg, #fffdfb 0%, #f8f3ee 100%);
+  background: var(--color-surface-elevated);
   box-shadow: var(--shadow);
 }
 
@@ -279,7 +279,7 @@
 .feEditBtn,
 .addFeBtn {
   border: 1px solid var(--color-border);
-  background: #f7f3ef;
+  background: var(--color-surface-elevated);
   color: var(--color-primary-dark);
 }
 
@@ -362,7 +362,7 @@
   padding: 0.75rem 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: #fbf8f4;
+  background: var(--color-surface-elevated);
 }
 
 .staticLabel,
@@ -377,7 +377,7 @@
   font-size: 0.7rem;
   font-weight: 700;
   color: var(--color-primary-dark);
-  background: #f1e7de;
+  background: var(--color-primary-muted);
 }
 
 .listBlock {
@@ -418,7 +418,7 @@
   padding: 0.85rem;
   border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: #fbf8f4;
+  background: var(--color-surface-elevated);
 }
 
 .managerLockedRow {
@@ -450,7 +450,7 @@
 .debugPanel {
   border: 1px solid var(--color-border);
   border-radius: 16px;
-  background: #fbf8f4;
+  background: var(--color-surface-elevated);
   padding: 0.85rem 0.95rem;
 }
 
@@ -469,7 +469,7 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.38rem 0;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .debugRow:last-child {
@@ -502,12 +502,12 @@
 }
 
 .debugBadge_included {
-  background: #e6f4ea;
-  color: #137333;
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--color-success);
 }
 
 .debugBadge_excluded {
-  background: #f7f3ef;
+  background: var(--color-surface-elevated);
   color: var(--color-text-secondary);
 }
 
@@ -517,7 +517,7 @@
   gap: 0.2rem;
   padding: 0.8rem;
   border-radius: 14px;
-  background: white;
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   margin-bottom: 0.5rem;
 }
@@ -542,7 +542,7 @@
 }
 
 .debugPositive {
-  color: #137333;
+  color: var(--color-success);
 }
 
 .debugNegative {
@@ -587,7 +587,7 @@
   padding: 0.7rem 0.8rem;
   border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: #fbf8f4;
+  background: var(--color-surface-elevated);
   color: var(--color-text);
   font-size: 0.9rem;
 }

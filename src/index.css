@@ -1,6 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Raleway:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
-/* Global reset and base styles - mobile-first */
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -8,37 +7,47 @@
 }
 
 :root {
-  --color-primary: #c9a9a6;
-  --color-primary-dark: #9f7f7a;
-  --color-success: #8ca883;
-  --color-warning: #c9a36a;
-  --color-danger: #d48c82;
-  --color-bg: #faf8f5;
-  --color-surface: #ffffff;
-  --color-border: #e8e3dd;
-  --color-text: #4a4441;
-  --color-text-secondary: #8f8780;
-  --radius: 18px;
-  --shadow: 0 8px 24px -18px rgba(74, 68, 65, 0.24);
-  --shadow-md: 0 16px 36px -24px rgba(74, 68, 65, 0.28);
+  --color-primary: #2dd4bf;
+  --color-primary-dark: #14b8a6;
+  --color-primary-muted: rgba(45, 212, 191, 0.12);
+  --color-primary-glow: rgba(45, 212, 191, 0.06);
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-bg: #0f1419;
+  --color-surface: #1a2027;
+  --color-surface-elevated: #212a33;
+  --color-border: rgba(255, 255, 255, 0.06);
+  --color-border-subtle: rgba(255, 255, 255, 0.03);
+  --color-text: #f1f5f9;
+  --color-text-secondary: #94a3b8;
+  --color-text-muted: #64748b;
+  --radius: 14px;
+  --radius-sm: 8px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --shadow: 0 4px 24px -8px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 32px -12px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 24px -4px rgba(45, 212, 191, 0.15);
+  --transition: 0.2s ease;
 }
 
 html, body {
-  font-family: 'Instrument Sans', 'Segoe UI', sans-serif;
+  font-family: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   font-size: 16px;
   color: var(--color-text);
   background: var(--color-bg);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background:
-    radial-gradient(circle at top right, rgba(201, 169, 166, 0.16), transparent 28%),
-    linear-gradient(180deg, #faf8f5 0%, #f4efe8 100%);
+  background: var(--color-bg);
 }
 
 h1, h2, h3 {
-  font-family: 'Raleway', 'Instrument Sans', sans-serif;
+  font-family: 'Poppins', sans-serif;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -50,4 +59,26 @@ button {
 input, select, textarea {
   font-family: inherit;
   font-size: 16px;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.3);
+  color: #fff;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.14);
 }

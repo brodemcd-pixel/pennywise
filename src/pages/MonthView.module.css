@@ -232,30 +232,30 @@
 }
 
 .allocGroup_blue {
-  background: #e8f0fe;
+  background: rgba(45, 212, 191, 0.08);
 }
 
 .allocGroup_blue .allocTitle {
-  background: #d2e3fc;
-  color: #1a73e8;
+  background: rgba(45, 212, 191, 0.12);
+  color: var(--color-primary);
 }
 
 .allocGroup_green {
-  background: #e6f4ea;
+  background: rgba(52, 211, 153, 0.08);
 }
 
 .allocGroup_green .allocTitle {
-  background: #ceead6;
-  color: #137333;
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--color-success);
 }
 
 .allocGroup_purple {
-  background: #f3e8fd;
+  background: rgba(167, 139, 250, 0.08);
 }
 
 .allocGroup_purple .allocTitle {
-  background: #e9d5fb;
-  color: #6200ea;
+  background: rgba(167, 139, 250, 0.12);
+  color: #a78bfa;
 }
 
 .txHeader {
@@ -369,30 +369,30 @@
 }
 
 .tag {
-  background: #e8f0fe;
+  background: var(--color-primary-muted);
   color: var(--color-primary);
 }
 
 .tagGray {
-  background: var(--color-bg);
+  background: var(--color-surface-elevated);
   color: var(--color-text-secondary);
 }
 
 .tagCashIn {
-  background: #e6f4ea;
-  color: #137333;
+  background: rgba(52, 211, 153, 0.1);
+  color: var(--color-success);
   font-weight: 600;
 }
 
 .tagRefund {
-  background: #e8f0fe;
-  color: #1967d2;
+  background: var(--color-primary-muted);
+  color: var(--color-primary);
   font-weight: 600;
 }
 
 .tagVenmo {
-  background: #e8f4ff;
-  color: #008cff;
+  background: rgba(56, 140, 255, 0.1);
+  color: #60a5fa;
   font-weight: 600;
 }
 
@@ -415,7 +415,7 @@
 }
 
 .txAmountCredit {
-  color: #137333;
+  color: var(--color-success);
 }
 
 .txActions {
@@ -527,18 +527,18 @@
 }
 
 .reconDifference_green {
-  background: #e8f5e9;
-  border-color: #a5d6a7;
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.25);
 }
 
 .reconDifference_yellow {
-  background: #fff8e1;
-  border-color: #ffd54f;
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(251, 191, 36, 0.25);
 }
 
 .reconDifference_red {
-  background: #fdecea;
-  border-color: #ef9a9a;
+  background: rgba(248, 113, 113, 0.08);
+  border-color: rgba(248, 113, 113, 0.25);
 }
 
 .reconDifferenceLabel {

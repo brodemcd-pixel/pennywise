@@ -43,13 +43,6 @@ export const TRACKED_EXTERNAL_ACCOUNT_FLOWS = [];
 export const TRACKED_EXTERNAL_ACCOUNT_NAMES = [];
 
 // ---------------------------------------------------------------------------
-// PERSONAL ALLOCATIONS
-// Empty defaults — users can configure weekly-rate personal spending
-// categories in Settings if they want them.
-// ---------------------------------------------------------------------------
-export const DEFAULT_PERSONAL_ALLOCATIONS = {};
-
-// ---------------------------------------------------------------------------
 // YEAR
 // Dynamic — uses the current calendar year.
 // ---------------------------------------------------------------------------

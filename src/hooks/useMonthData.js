@@ -162,7 +162,6 @@ export function useMonthData(monthKey, dataUid) {
       .sort((a, b) => a.priority - b.priority);
 
     const categoryBudgets     = normalizeCategoryBudgets(settings?.categoryBudgets || {});
-    const personalAllocations = settings?.personalAllocations || {};
     const baseFixedExpenses   = settings?.fixedExpenses || [];
     const fixedExpenses       = mergeFixedExpensesForMonth(
       monthKey,
@@ -222,41 +221,18 @@ export function useMonthData(monthKey, dataUid) {
       allPaychecks: allYearPaychecks,
       allExpenses: allYearExpenses,
     });
-    const CheckingWithoutAudit = calculateAccountBalance(
-      'Checking',
-      openingBalances['Checking'] || 0,
-      allYearPaychecks,
-      allYearExpenses,
-      {},
-      monthKey
-    );
-    const SavingsWithoutAudit = calculateAccountBalance(
-      'Savings',
-      openingBalances['Savings'] || 0,
-      allYearPaychecks,
-      allYearExpenses,
-      {},
-      monthKey
-    );
-    const CheckingWithAudit = calculateAccountBalance(
-      'Checking',
-      openingBalances['Checking'] || 0,
-      allYearPaychecks,
-      allYearExpenses,
-      auditBalances,
-      monthKey
-    );
-    const SavingsWithAudit = calculateAccountBalance(
-      'Savings',
-      openingBalances['Savings'] || 0,
-      allYearPaychecks,
-      allYearExpenses,
-      auditBalances,
-      monthKey
-    );
-    const moneyAccountAuditDelta = round2(
-      (CheckingWithAudit - CheckingWithoutAudit) + (SavingsWithAudit - SavingsWithoutAudit)
-    );
+    const moneyAccounts = (Array.isArray(settings?.moneyAccounts) && settings.moneyAccounts.length > 0)
+      ? settings.moneyAccounts
+      : ['Checking', 'Savings'];
+    let moneyAccountAuditDelta = 0;
+    const moneyAccountBalances = {};
+    for (const account of moneyAccounts) {
+      const withoutAudit = calculateAccountBalance(account, openingBalances[account] || 0, allYearPaychecks, allYearExpenses, {}, monthKey);
+      const withAudit = calculateAccountBalance(account, openingBalances[account] || 0, allYearPaychecks, allYearExpenses, auditBalances, monthKey);
+      moneyAccountBalances[account] = withAudit;
+      moneyAccountAuditDelta += (withAudit - withoutAudit);
+    }
+    moneyAccountAuditDelta = round2(moneyAccountAuditDelta);
     const virtualSystemTotal = round2(virtualSystemTotalBase + moneyAccountAuditDelta);
     const virtualSavingsBuckets = (savingsBuckets || []).filter((bucket) => bucket.id !== 'investing');
     const displaySavingsBuckets = virtualSavingsBuckets.filter((bucket) => !isTrackedExternalSourceBucket(bucket.id));
@@ -276,12 +252,14 @@ export function useMonthData(monthKey, dataUid) {
       allTransfers: transfers || [],
       auditBalances, savingsBuckets,
       rollover, effectiveBudgets,
-      categoryBudgets, personalAllocations,
+      categoryBudgets,
       fixedExpenses, openingBalances,
       emergencyFundTarget,
       budgetStartMonthKey,
       monthlyBudgetOverrides,
       investingBalance,
+      moneyAccounts,
+      moneyAccountBalances,
       trackedExternalBalances,
       trackedExternalFlows,
       americanFundsBalance: investingActualBalance,

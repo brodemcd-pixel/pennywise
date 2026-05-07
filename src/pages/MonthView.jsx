@@ -8,7 +8,6 @@ import ExpenseForm from '../components/ExpenseForm.jsx';
 import InvestingFlowCard from '../components/InvestingFlowCard.jsx';
 import PaycheckForm from '../components/PaycheckForm.jsx';
 import TransferModal from '../components/TransferModal.jsx';
-import { CATEGORY_ORDER } from '../utils/constants.js';
 import {
   calculateCategoryFundingFromAllocationResult,
   spentByCategory,
@@ -102,38 +101,14 @@ export default function MonthView({ monthKey }) {
     return list;
   }, [d.expenses, sortMode]);
 
-  const CheckingBalance = useMemo(() => (
-    d.allYearExpenses
-      ? calculateAccountBalance(
-          'Checking',
-          d.openingBalances?.['Checking'] || 0,
-          d.allYearPaychecks,
-          d.allYearExpenses,
-          d.auditBalances,
-          monthKey
-        )
-      : 0
-  ), [d.allYearExpenses, d.allYearPaychecks, d.auditBalances, d.openingBalances, monthKey]);
-
-  const SavingsBalance = useMemo(() => (
-    d.allYearExpenses
-      ? calculateAccountBalance(
-          'Savings',
-          d.openingBalances?.['Savings'] || 0,
-          d.allYearPaychecks,
-          d.allYearExpenses,
-          d.auditBalances,
-          monthKey
-        )
-      : 0
-  ), [d.allYearExpenses, d.allYearPaychecks, d.auditBalances, d.openingBalances, monthKey]);
+  const moneyAccounts = d.moneyAccounts || ['Checking', 'Savings'];
+  const moneyAccountBalances = d.moneyAccountBalances || {};
 
   const transferCategories = useMemo(
-    () => CATEGORY_ORDER
-      .filter((category) => category in (d.virtualCategoryBalances || {}))
-      .map((category) => ({
+    () => Object.entries(d.virtualCategoryBalances || {})
+      .map(([category, balance]) => ({
         name: category,
-        available: round2(d.virtualCategoryBalances?.[category] || 0),
+        available: round2(balance || 0),
       })),
     [d.virtualCategoryBalances]
   );
@@ -560,7 +535,7 @@ export default function MonthView({ monthKey }) {
       <section className={styles.section}>
         <SectionHeader title="Category Summary" collapsed={collapsed.categories} onToggle={() => setCollapsed((prev) => ({ ...prev, categories: !prev.categories }))} />
         {!collapsed.categories && <div className={styles.categoryList}>
-          {CATEGORY_ORDER.map((category) => {
+          {Object.keys(d.categoryBudgets || {}).map((category) => {
             return (
               <CategoryBar
                 key={category}
@@ -717,22 +692,17 @@ export default function MonthView({ monthKey }) {
       <section className={styles.section}>
         <SectionHeader title="Account Balances" collapsed={collapsed.accounts} onToggle={() => setCollapsed((prev) => ({ ...prev, accounts: !prev.accounts }))} />
         {!collapsed.accounts && <div className={styles.accountList}>
-          <AccountBalance
-            name="Checking"
-            balance={CheckingBalance}
-            auditBalance={auditForMonth['Checking'] ?? null}
-            hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, 'Checking'))}
-            onAuditSave={handleAuditSave}
-            onAuditRecalculate={handleAuditRecalculate}
-          />
-          <AccountBalance
-            name="Savings"
-            balance={SavingsBalance}
-            auditBalance={auditForMonth['Savings'] ?? null}
-            hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, 'Savings'))}
-            onAuditSave={handleAuditSave}
-            onAuditRecalculate={handleAuditRecalculate}
-          />
+          {moneyAccounts.map((account) => (
+            <AccountBalance
+              key={account}
+              name={account}
+              balance={moneyAccountBalances[account] || 0}
+              auditBalance={auditForMonth[account] ?? null}
+              hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, account)) || (d.paychecks || []).length > 0}
+              onAuditSave={handleAuditSave}
+              onAuditRecalculate={handleAuditRecalculate}
+            />
+          ))}
           {(d.trackedExternalFlows || []).map((flow) => (
             <InvestingFlowCard
               key={flow.id}
@@ -756,6 +726,10 @@ export default function MonthView({ monthKey }) {
       <ExpenseForm
         open={showExpenseForm || !!editExpense}
         initial={editExpense}
+        bankAccounts={(Array.isArray(d.settings?.moneyAccounts) && d.settings.moneyAccounts.length > 0
+          ? d.settings.moneyAccounts
+          : ['Checking', 'Savings']
+        ).map((a) => ({ value: a, label: a }))}
         creditCards={Array.isArray(d.settings?.creditCards)
           ? d.settings.creditCards
           : []}

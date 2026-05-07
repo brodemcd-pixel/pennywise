@@ -91,7 +91,6 @@ export function computeCommitmentTotals(fixedExpenses = [], variableBudgets = {}
  *
  * @param {string} currentMonthKey — "YYYY-MM", e.g. "2026-04"
  * @param {Object} categoryBudgets — { [categoryName]: monthlyBudgetAmount }
- * @param {Object} personalAllocations — { [name]: weeklyRate }
  * @param {Array} allExpenses — all expense documents from Firestore for this year
  * @param {Array} fixedExpenses — fixed expense config array (from settings)
  * @param {string|null} budgetStartMonthKey — month when household was created; rollover is 0 at/before this
@@ -149,7 +148,6 @@ export function calculateRollover(
  * via paycheck allocation, manual entry, transfer, or cash-in.
  * @param {string} monthKey
  * @param {Object} categoryBudgets
- * @param {Object} personalAllocations — { [name]: weeklyRate }
  * @param {Object} monthlyBudgetOverrides — { [monthKey]: { [category]: amount } } (Step 7)
  * @returns {Object}
  */
@@ -616,7 +614,6 @@ export function calculateTransferBackedAccountBalance(
  * @param {Array} allExpenses
  * @param {Array} allPaychecks
  * @param {Object} categoryBudgets
- * @param {Object} personalAllocations
  * @returns {Object} {
  *   byMonth: [{ monthKey, income, spent, savings, categoriesSpent }],
  *   ytdTotals: { [category]: total },

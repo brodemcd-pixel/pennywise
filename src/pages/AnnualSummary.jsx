@@ -5,7 +5,7 @@ import {
 import { useHousehold } from '../contexts/HouseholdContext.jsx';
 import { getSettings, getExpensesByYear, getPaychecksByYear, getSavingsBuckets } from '../utils/firestore.js';
 import { computeAnnualSummary } from '../utils/budgetMath.js';
-import { CATEGORY_ORDER, MONTH_NAMES, APP_YEAR } from '../utils/constants.js';
+import { MONTH_NAMES, APP_YEAR } from '../utils/constants.js';
 import { fmtAmount } from '../utils/format.js';
 import styles from './AnnualSummary.module.css';
 
@@ -46,7 +46,6 @@ export default function AnnualSummary({ monthKey }) {
         allExpenses,
         allPaychecks,
         settings?.categoryBudgets || {},
-        settings?.personalAllocations || {},
       );
 
       setSummary(s);
@@ -66,7 +65,7 @@ export default function AnnualSummary({ monthKey }) {
     return summary.byMonth.map((m, i) => {
       const row = { month: MONTH_NAMES[i].slice(0, 3) };
       if (chartMode === 'spending') {
-        CATEGORY_ORDER.forEach(cat => {
+        Object.keys(summary.ytdTotals || {}).forEach(cat => {
           row[cat] = m.categoriesSpent[cat] || 0;
         });
       } else {
@@ -144,7 +143,7 @@ export default function AnnualSummary({ monthKey }) {
                 <YAxis tick={{ fontSize: 10 }} tickFormatter={v => `$${(v/1000).toFixed(1)}k`} />
                 <Tooltip formatter={(v) => fmtAmount(v)} />
                 <Legend wrapperStyle={{ fontSize: '0.7rem' }} />
-                {CATEGORY_ORDER.map((cat, i) => (
+                {Object.keys(summary?.ytdTotals || {}).map((cat, i) => (
                   <Bar key={cat} dataKey={cat} stackId="a" fill={getCategoryColor(i)} />
                 ))}
               </BarChart>
@@ -224,7 +223,7 @@ export default function AnnualSummary({ monthKey }) {
           </div>
         </div>
         <div className={styles.categoryRows}>
-          {CATEGORY_ORDER.map((cat, i) => (
+          {Object.keys(summary?.ytdTotals || {}).map((cat, i) => (
             <div key={cat} className={styles.catRow}>
               <span className={styles.catDot} style={{ background: getCategoryColor(i) }} />
               <span className={styles.catName}>{cat}</span>

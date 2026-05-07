@@ -5,9 +5,7 @@ import AccountBalance from '../components/AccountBalance.jsx';
 import InvestingFlowCard from '../components/InvestingFlowCard.jsx';
 import SavingsBucket from '../components/SavingsBucket.jsx';
 import TransferModal from '../components/TransferModal.jsx';
-import { CATEGORY_ORDER } from '../utils/constants.js';
 import {
-  calculateAccountBalance,
   calculateOutstandingCreditCardTotal,
   matchesMoneyAccount,
   round2,
@@ -46,31 +44,12 @@ export default function Dashboard({ monthKey }) {
     savings: false,
   });
 
-  const CheckingBalance = useMemo(() => (
-    d.allYearExpenses
-      ? calculateAccountBalance(
-          'Checking',
-          d.openingBalances?.['Checking'] || 0,
-          d.allYearPaychecks,
-          d.allYearExpenses,
-          d.auditBalances,
-          monthKey
-        )
-      : 0
-  ), [d.allYearExpenses, d.allYearPaychecks, d.auditBalances, d.openingBalances, monthKey]);
-
-  const SavingsBalance = useMemo(() => (
-    d.allYearExpenses
-      ? calculateAccountBalance(
-          'Savings',
-          d.openingBalances?.['Savings'] || 0,
-          d.allYearPaychecks,
-          d.allYearExpenses,
-          d.auditBalances,
-          monthKey
-        )
-      : 0
-  ), [d.allYearExpenses, d.allYearPaychecks, d.auditBalances, d.openingBalances, monthKey]);
+  const moneyAccounts = d.moneyAccounts || ['Checking', 'Savings'];
+  const moneyAccountBalances = d.moneyAccountBalances || {};
+  const moneyAccountTotal = useMemo(
+    () => round2(moneyAccounts.reduce((sum, a) => sum + (moneyAccountBalances[a] || 0), 0)),
+    [moneyAccounts, moneyAccountBalances]
+  );
 
   const creditCards = useMemo(() => {
     const fromSettings = d.settings?.creditCards;
@@ -85,11 +64,10 @@ export default function Dashboard({ monthKey }) {
   );
 
   const transferCategories = useMemo(
-    () => CATEGORY_ORDER
-      .filter((category) => category in (d.virtualCategoryBalances || {}))
-      .map((category) => ({
+    () => Object.entries(d.virtualCategoryBalances || {})
+      .map(([category, balance]) => ({
         name: category,
-        available: round2(d.virtualCategoryBalances?.[category] || 0),
+        available: round2(balance || 0),
       })),
     [d.virtualCategoryBalances]
   );
@@ -105,8 +83,8 @@ export default function Dashboard({ monthKey }) {
   );
 
   const actualTotal = useMemo(
-    () => round2(CheckingBalance + SavingsBalance - outstandingCreditCardTotal),
-    [CheckingBalance, SavingsBalance, outstandingCreditCardTotal]
+    () => round2(moneyAccountTotal - outstandingCreditCardTotal),
+    [moneyAccountTotal, outstandingCreditCardTotal]
   );
 
   const fixedReserved = useMemo(
@@ -164,7 +142,7 @@ export default function Dashboard({ monthKey }) {
           date: new Date().toISOString().slice(0, 10),
           description: `Credit card payment — ${cardName}`,
           category: null,
-          account: 'Checking',
+          account: moneyAccounts[0] || 'Checking',
           amount: spent,
           notes: 'Auto-logged from Dashboard when marking card paid',
           monthKey,
@@ -304,22 +282,17 @@ export default function Dashboard({ monthKey }) {
       <section className={styles.section}>
         <SectionHeader title="Money Accounts" collapsed={collapsed.accounts} onToggle={() => setCollapsed((prev) => ({ ...prev, accounts: !prev.accounts }))} />
         {!collapsed.accounts && <div className={styles.accountList}>
-          <AccountBalance
-            name="Checking"
-            balance={CheckingBalance}
-            auditBalance={auditForMonth['Checking'] ?? null}
-            hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, 'Checking')) || (d.paychecks || []).length > 0}
-            onAuditSave={handleAuditSave}
-            onAuditRecalculate={handleAuditRecalculate}
-          />
-          <AccountBalance
-            name="Savings"
-            balance={SavingsBalance}
-            auditBalance={auditForMonth['Savings'] ?? null}
-            hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, 'Savings')) || (d.paychecks || []).length > 0}
-            onAuditSave={handleAuditSave}
-            onAuditRecalculate={handleAuditRecalculate}
-          />
+          {moneyAccounts.map((account) => (
+            <AccountBalance
+              key={account}
+              name={account}
+              balance={moneyAccountBalances[account] || 0}
+              auditBalance={auditForMonth[account] ?? null}
+              hasTransactions={(d.expenses || []).some((expense) => matchesMoneyAccount(expense.account, account)) || (d.paychecks || []).length > 0}
+              onAuditSave={handleAuditSave}
+              onAuditRecalculate={handleAuditRecalculate}
+            />
+          ))}
           {(d.trackedExternalFlows || []).map((flow) => (
             <InvestingFlowCard
               key={flow.id}
@@ -423,8 +396,9 @@ export default function Dashboard({ monthKey }) {
               <span className={styles.reconTitle}>Actual Cash Accounts</span>
               <span className={styles.reconSubtitle}>Budgetable cash, with tracked external accounts shown separately</span>
             </div>
-            <ReconRow label="Checking" value={CheckingBalance} />
-            <ReconRow label="Savings" value={SavingsBalance} />
+            {moneyAccounts.map((account) => (
+              <ReconRow key={account} label={account} value={moneyAccountBalances[account] || 0} />
+            ))}
             {(d.trackedExternalFlows || []).map((flow) => (
               <ReconRow key={flow.actualAccountName} label={`${flow.actualAccountName} (excluded)`} value={flow.actualBalance ?? 0} />
             ))}

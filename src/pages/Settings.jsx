@@ -10,7 +10,6 @@ import {
 } from '../utils/firestore.js';
 import {
   APP_YEAR,
-  CATEGORY_ORDER,
   CREDIT_CARDS,
   MONTH_NAMES,
   MONEY_ACCOUNTS,
@@ -44,6 +43,13 @@ function normalizeStringList(items = []) {
   }, []);
 }
 
+function getConfiguredMoneyAccounts(settings) {
+  if (Array.isArray(settings?.moneyAccounts) && settings.moneyAccounts.length > 0) {
+    return normalizeStringList(settings.moneyAccounts);
+  }
+  return [...MONEY_ACCOUNTS];
+}
+
 function getConfiguredCreditCards(settings) {
   if (Array.isArray(settings?.creditCards)) {
     return normalizeStringList(settings.creditCards);
@@ -52,12 +58,13 @@ function getConfiguredCreditCards(settings) {
 }
 
 function getExtraExportAccounts(settings, creditCards) {
-  const baseAccounts = new Set([...MONEY_ACCOUNTS, ...creditCards].map((item) => item.toLowerCase()));
+  const moneyAccounts = getConfiguredMoneyAccounts(settings);
+  const baseAccounts = new Set([...moneyAccounts, ...creditCards].map((item) => item.toLowerCase()));
   return normalizeStringList(settings?.accounts || []).filter((account) => !baseAccounts.has(account.toLowerCase()));
 }
 
-function buildConfiguredAccounts(creditCards, extraAccounts = []) {
-  return normalizeStringList([...MONEY_ACCOUNTS, ...creditCards, ...extraAccounts]);
+function buildConfiguredAccounts(moneyAccounts, creditCards, extraAccounts = []) {
+  return normalizeStringList([...moneyAccounts, ...creditCards, ...extraAccounts]);
 }
 
 export default function Settings() {
@@ -76,7 +83,6 @@ export default function Settings() {
   });
   const [collapsedSections, setCollapsedSections] = useState({
     categories: false,
-    personal: false,
     fixed: false,
     annualFixed: false,
     savings: false,
@@ -163,22 +169,19 @@ export default function Settings() {
   const debugSummary = useMemo(() => {
     if (!debugData.allYearExpenses || !debugData.allYearPaychecks) return null;
 
-    const CheckingBalance = calculateAccountBalance(
-      'Checking',
-      debugData.openingBalances?.['Checking'] || 0,
-      debugData.allYearPaychecks,
-      debugData.allYearExpenses,
-      debugData.auditBalances,
-      currentMonthKey
-    );
-    const SavingsBalance = calculateAccountBalance(
-      'Savings',
-      debugData.openingBalances?.['Savings'] || 0,
-      debugData.allYearPaychecks,
-      debugData.allYearExpenses,
-      debugData.auditBalances,
-      currentMonthKey
-    );
+    const moneyAccounts = getConfiguredMoneyAccounts(debugData.settings);
+    const moneyAccountBalances = moneyAccounts.map((account) => ({
+      name: account,
+      balance: calculateAccountBalance(
+        account,
+        debugData.openingBalances?.[account] || 0,
+        debugData.allYearPaychecks,
+        debugData.allYearExpenses,
+        debugData.auditBalances,
+        currentMonthKey
+      ),
+      includedInBudgetableCash: true,
+    }));
 
     const creditCards = getConfiguredCreditCards(debugData.settings);
     const creditCardBalances = creditCards.map((card) => ({
@@ -187,8 +190,7 @@ export default function Settings() {
     }));
 
     const budgetableAccounts = [
-      { name: 'Checking', balance: CheckingBalance, includedInBudgetableCash: true },
-      { name: 'Savings', balance: SavingsBalance, includedInBudgetableCash: true },
+      ...moneyAccountBalances,
       ...(debugData.trackedExternalFlows || []).map((flow) => ({
         name: flow.actualAccountName,
         balance: flow.actualBalance ?? 0,
@@ -243,6 +245,10 @@ export default function Settings() {
     () => normalizeCategoryBudgets(settings?.categoryBudgets || {}),
     [settings?.categoryBudgets]
   );
+  const configuredMoneyAccounts = useMemo(
+    () => getConfiguredMoneyAccounts(settings),
+    [settings]
+  );
   const configuredCreditCards = useMemo(
     () => getConfiguredCreditCards(settings),
     [settings]
@@ -265,18 +271,17 @@ export default function Settings() {
     }
   }
 
-  async function savePersonalAllocation(who, val) {
-    const n = parseFloat(val);
-    if (isNaN(n) || n < 0) return;
+  async function deleteCategory(cat) {
+    if (!window.confirm(`Remove "${cat}" category?`)) return;
     try {
-      await saveSettings(dataUid, {
-        personalAllocations: { ...settings.personalAllocations, [who]: n },
-      });
-      flash('Saved');
+      const updated = { ...editableCategoryBudgets };
+      delete updated[cat];
+      await saveSettings(dataUid, { categoryBudgets: updated });
+      flash('Deleted');
       load();
     } catch (err) {
-      console.error('Save personal allocation error:', err);
-      flash('Save failed');
+      console.error('Delete category error:', err);
+      flash('Delete failed');
     }
   }
 
@@ -291,12 +296,31 @@ export default function Settings() {
     }
   }
 
+  async function saveMoneyAccounts(nextMoneyAccounts) {
+    const normalized = normalizeStringList(nextMoneyAccounts);
+    if (normalized.length === 0) {
+      flash('Need at least one account');
+      return;
+    }
+    try {
+      await saveSettings(dataUid, {
+        moneyAccounts: normalized,
+        accounts: buildConfiguredAccounts(normalized, configuredCreditCards, extraExportAccounts),
+      });
+      flash('Saved');
+      load();
+    } catch (err) {
+      console.error('Save money accounts error:', err);
+      flash('Save failed');
+    }
+  }
+
   async function saveCreditCards(nextCreditCards) {
     const normalizedCards = normalizeStringList(nextCreditCards);
     try {
       await saveSettings(dataUid, {
         creditCards: normalizedCards,
-        accounts: buildConfiguredAccounts(normalizedCards, extraExportAccounts),
+        accounts: buildConfiguredAccounts(configuredMoneyAccounts, normalizedCards, extraExportAccounts),
       });
       flash('Saved');
       load();
@@ -310,7 +334,7 @@ export default function Settings() {
     const normalizedExtras = normalizeStringList(nextExtraAccounts);
     try {
       await saveSettings(dataUid, {
-        accounts: buildConfiguredAccounts(configuredCreditCards, normalizedExtras),
+        accounts: buildConfiguredAccounts(configuredMoneyAccounts, configuredCreditCards, normalizedExtras),
       });
       flash('Saved');
       load();
@@ -467,7 +491,6 @@ export default function Settings() {
           className={styles.pageToggle}
           onClick={() => setCollapsedSections({
             categories: !allCollapsed,
-            personal: !allCollapsed,
             fixed: !allCollapsed,
             annualFixed: !allCollapsed,
             savings: !allCollapsed,
@@ -483,42 +506,11 @@ export default function Settings() {
       </div>
 
       <SettingsSection title="Category Budgets" collapsed={collapsedSections.categories} onToggle={() => setCollapsedSections((prev) => ({ ...prev, categories: !prev.categories }))}>
-        {CATEGORY_ORDER.map((cat) => {
-          const isPersonal = cat === 'Personal 1' || cat === 'Personal 2';
-          if (isPersonal) {
-            return (
-              <div key={cat} className={styles.row}>
-                <span className={styles.rowLabel}>{cat}</span>
-                <span className={styles.rowNote}>Set via Personal Allocations</span>
-              </div>
-            );
-          }
-          return (
-            <InlineNumberField
-              key={cat}
-              label={cat}
-              value={editableCategoryBudgets[cat] ?? 0}
-              onSave={(v) => saveCategoryBudget(cat, v)}
-              prefix="$"
-            />
-          );
-        })}
-      </SettingsSection>
-
-      <SettingsSection title="Personal Allocations" collapsed={collapsedSections.personal} onToggle={() => setCollapsedSections((prev) => ({ ...prev, personal: !prev.personal }))}>
-        {Object.entries(settings.personalAllocations || {}).map(([name, rate]) => (
-          <InlineNumberField
-            key={name}
-            label={name.charAt(0).toUpperCase() + name.slice(1)}
-            value={rate ?? 0}
-            onSave={(v) => savePersonalAllocation(name, v)}
-            prefix="$"
-            suffix="/week"
-          />
-        ))}
-        {Object.keys(settings.personalAllocations || {}).length === 0 && (
-          <p className={styles.emptyHint}>No personal allocations configured. Add them during Setup or here.</p>
-        )}
+        <CategoryManager
+          budgets={editableCategoryBudgets}
+          onSave={saveCategoryBudget}
+          onDelete={deleteCategory}
+        />
       </SettingsSection>
 
       <SettingsSection title="Fixed Expenses" collapsed={collapsedSections.fixed} onToggle={() => setCollapsedSections((prev) => ({ ...prev, fixed: !prev.fixed }))}>
@@ -526,6 +518,7 @@ export default function Settings() {
           expenses={settings.fixedExpenses || []}
           onSave={handleFixedExpenseSave}
           annual={false}
+          categories={Object.keys(editableCategoryBudgets)}
         />
       </SettingsSection>
 
@@ -534,6 +527,7 @@ export default function Settings() {
           expenses={settings.annualFixedExpenses || []}
           onSave={handleAnnualFixedExpenseSave}
           annual
+          categories={Object.keys(editableCategoryBudgets)}
         />
       </SettingsSection>
 
@@ -547,23 +541,28 @@ export default function Settings() {
       <SettingsSection title="Accounts & Cards" collapsed={collapsedSections.accountConfig} onToggle={() => setCollapsedSections((prev) => ({ ...prev, accountConfig: !prev.accountConfig }))}>
         <div className={styles.managerCard}>
           <p className={styles.managerIntro}>
-            Checking and Savings stay fixed because the budget math uses those exact names. The tracked external accounts below stay outside budgetable cash until you reconcile them. Credit cards and extra export labels are editable here.
+            Money accounts are your bank accounts where paychecks deposit and expenses are paid from. Credit cards and extra export labels are also editable here.
           </p>
 
-          <div className={styles.staticList}>
-            {MONEY_ACCOUNTS.map((account) => (
-              <div key={account} className={styles.staticRow}>
-                <span className={styles.staticLabel}>{account}</span>
-                <span className={styles.staticBadge}>System account</span>
-              </div>
-            ))}
-            {TRACKED_EXTERNAL_ACCOUNT_FLOWS.map((flow) => (
-              <div key={flow.actualAccountName} className={styles.staticRow}>
-                <span className={styles.staticLabel}>{flow.actualAccountName}</span>
-                <span className={styles.staticBadge}>Tracked external</span>
-              </div>
-            ))}
-          </div>
+          <StringListManager
+            title="Money Accounts"
+            intro="Bank accounts used for paycheck deposits and expense payments. The first account is the default for paychecks."
+            items={configuredMoneyAccounts}
+            addLabel="+ Add Money Account"
+            emptyLabel="No money accounts configured."
+            onSave={saveMoneyAccounts}
+          />
+
+          {TRACKED_EXTERNAL_ACCOUNT_FLOWS.length > 0 && (
+            <div className={styles.staticList}>
+              {TRACKED_EXTERNAL_ACCOUNT_FLOWS.map((flow) => (
+                <div key={flow.actualAccountName} className={styles.staticRow}>
+                  <span className={styles.staticLabel}>{flow.actualAccountName}</span>
+                  <span className={styles.staticBadge}>Tracked external</span>
+                </div>
+              ))}
+            </div>
+          )}
 
           <StringListManager
             title="Credit Cards"
@@ -586,8 +585,9 @@ export default function Settings() {
       </SettingsSection>
 
       <SettingsSection title="Account Balances" collapsed={collapsedSections.accounts} onToggle={() => setCollapsedSections((prev) => ({ ...prev, accounts: !prev.accounts }))}>
-        <AuditBalanceField label="Checking" dataUid={dataUid} monthKey={currentMonthKey} onSave={saveAuditBalance} />
-        <AuditBalanceField label="Savings" dataUid={dataUid} monthKey={currentMonthKey} onSave={saveAuditBalance} />
+        {configuredMoneyAccounts.map((account) => (
+          <AuditBalanceField key={account} label={account} dataUid={dataUid} monthKey={currentMonthKey} onSave={saveAuditBalance} />
+        ))}
         {TRACKED_EXTERNAL_ACCOUNT_FLOWS.map((flow) => (
           <AuditBalanceField key={flow.actualAccountName} label={flow.actualAccountName} dataUid={dataUid} monthKey={currentMonthKey} onSave={saveAuditBalance} />
         ))}
@@ -878,7 +878,7 @@ function AuditBalanceField({ label, dataUid, monthKey, onSave }) {
   );
 }
 
-function FixedExpenseManager({ expenses, onSave, annual = false }) {
+function FixedExpenseManager({ expenses, onSave, annual = false, categories = [] }) {
   const [editing, setEditing] = useState(null);
   const [formData, setFormData] = useState({});
 
@@ -929,6 +929,7 @@ function FixedExpenseManager({ expenses, onSave, annual = false }) {
           <ExpenseEditor
             key={expense.id}
             annual={annual}
+            categories={categories}
             formData={formData}
             setFormData={setFormData}
             onSave={saveItem}
@@ -955,6 +956,7 @@ function FixedExpenseManager({ expenses, onSave, annual = false }) {
       {editing === 'new' ? (
         <ExpenseEditor
           annual={annual}
+          categories={categories}
           formData={formData}
           setFormData={setFormData}
           onSave={saveItem}
@@ -969,7 +971,7 @@ function FixedExpenseManager({ expenses, onSave, annual = false }) {
   );
 }
 
-function ExpenseEditor({ annual, formData, setFormData, onSave, onCancel }) {
+function ExpenseEditor({ annual, categories = [], formData, setFormData, onSave, onCancel }) {
   return (
     <div className={styles.feEditForm}>
       <input className={styles.feInput} placeholder="Name" value={formData.name || ''} onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))} />
@@ -982,7 +984,7 @@ function ExpenseEditor({ annual, formData, setFormData, onSave, onCancel }) {
       </div>
       <select className={styles.feSelect} value={formData.category || ''} onChange={(e) => setFormData((prev) => ({ ...prev, category: e.target.value || null }))}>
         <option value="">No category</option>
-        {CATEGORY_ORDER.map((category) => <option key={category} value={category}>{category}</option>)}
+        {categories.map((category) => <option key={category} value={category}>{category}</option>)}
       </select>
       <input className={styles.feInput} type="number" min="1" max="31" placeholder="Due day (1-31)" value={formData.dueDay ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, dueDay: e.target.value || null }))} />
       {annual && (
@@ -996,6 +998,70 @@ function ExpenseEditor({ annual, formData, setFormData, onSave, onCancel }) {
         <button className={styles.feSaveBtn} onClick={onSave}>Save</button>
         <button className={styles.feCancelBtn} onClick={onCancel}>Cancel</button>
       </div>
+    </div>
+  );
+}
+
+function CategoryManager({ budgets, onSave, onDelete }) {
+  const [editing, setEditing] = useState(null);
+  const [formData, setFormData] = useState({ name: '', amount: 0 });
+  const categories = Object.entries(budgets || {});
+
+  function startNew() {
+    setFormData({ name: '', amount: 0 });
+    setEditing('new');
+  }
+
+  function startEdit(cat, amount) {
+    setFormData({ name: cat, amount });
+    setEditing(cat);
+  }
+
+  async function saveItem() {
+    const name = String(formData.name || '').trim();
+    if (!name) return;
+    await onSave(name, formData.amount);
+    setEditing(null);
+  }
+
+  return (
+    <div>
+      {categories.map(([cat, amount]) => (
+        editing === cat ? (
+          <div key={cat} className={styles.feEditForm}>
+            <input className={styles.feInput} placeholder="Category name" value={formData.name} onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))} />
+            <input className={styles.feInput} type="number" step="0.01" min="0" placeholder="Monthly budget" value={formData.amount ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, amount: e.target.value }))} />
+            <div className={styles.feActions}>
+              <button className={styles.feSaveBtn} onClick={saveItem}>Save</button>
+              <button className={styles.feCancelBtn} onClick={() => setEditing(null)}>Cancel</button>
+            </div>
+          </div>
+        ) : (
+          <div key={cat} className={styles.feRow}>
+            <div className={styles.feLeft}>
+              <span className={styles.feName}>{cat}</span>
+              <span className={styles.feAmt}>{fmtAmount(amount)}/mo</span>
+            </div>
+            <div className={styles.feButtons}>
+              <button className={styles.feEditBtn} onClick={() => startEdit(cat, amount)}>Edit</button>
+              <button className={styles.feDeleteBtn} onClick={() => onDelete(cat)}>Delete</button>
+            </div>
+          </div>
+        )
+      ))}
+
+      {editing === 'new' ? (
+        <div className={styles.feEditForm}>
+          <input className={styles.feInput} placeholder="Category name" value={formData.name} onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))} autoFocus />
+          <input className={styles.feInput} type="number" step="0.01" min="0" placeholder="Monthly budget" value={formData.amount ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, amount: e.target.value }))} />
+          <div className={styles.feActions}>
+            <button className={styles.feSaveBtn} onClick={saveItem}>Save</button>
+            <button className={styles.feCancelBtn} onClick={() => setEditing(null)}>Cancel</button>
+          </div>
+        </div>
+      ) : (
+        <button className={styles.addFeBtn} onClick={startNew}>+ Add Category</button>
+      )}
     </div>
   );
 }
@@ -1016,72 +1082,72 @@ function SavingsBucketManager({ buckets, onSave }) {
     setEditing(bucket.id);
   }
 
-  async function saveBucket() {
-    const updated = (buckets || []).map((bucket) => {
-      if (bucket.id !== editing) return bucket;
-
-      const parsedPriority = Number.parseInt(formData.priority, 10);
-      const parsedBalance = Number.parseFloat(formData.balance);
-      const parsedTarget = formData.target === '' ? null : Number.parseFloat(formData.target);
-
-      return {
-        ...bucket,
-        name: String(formData.name || bucket.name).trim() || bucket.name,
-        priority: Number.isFinite(parsedPriority) ? parsedPriority : (bucket.priority ?? 0),
-        balance: Number.isFinite(parsedBalance) ? parsedBalance : (bucket.balance || 0),
-        target: formData.target === '' ? null : (Number.isFinite(parsedTarget) ? parsedTarget : bucket.target ?? null),
-      };
+  function startNew() {
+    const maxPriority = editableBuckets.reduce((max, b) => Math.max(max, b.priority || 0), 0);
+    setFormData({
+      id: `sb_${Date.now()}`,
+      name: '',
+      priority: maxPriority + 1,
+      balance: 0,
+      target: '',
     });
+    setEditing('new');
+  }
+
+  async function saveBucket() {
+    const parsedPriority = Number.parseInt(formData.priority, 10);
+    const parsedBalance = Number.parseFloat(formData.balance);
+    const parsedTarget = formData.target === '' ? null : Number.parseFloat(formData.target);
+
+    const item = {
+      ...formData,
+      name: String(formData.name || '').trim(),
+      priority: Number.isFinite(parsedPriority) ? parsedPriority : 0,
+      balance: Number.isFinite(parsedBalance) ? parsedBalance : 0,
+      target: formData.target === '' ? null : (Number.isFinite(parsedTarget) ? parsedTarget : null),
+    };
+
+    if (!item.name) return;
+
+    const updated = editing === 'new'
+      ? [...(buckets || []), item]
+      : (buckets || []).map((bucket) => (bucket.id === editing ? { ...bucket, ...item } : bucket));
 
     await onSave(updated);
     setEditing(null);
   }
 
+  async function deleteBucket(id) {
+    if (!window.confirm('Remove this savings bucket?')) return;
+    await onSave((buckets || []).filter((bucket) => bucket.id !== id));
+  }
+
+  const bucketEditor = (
+    <div className={styles.feEditForm}>
+      <input
+        className={styles.feInput}
+        placeholder="Bucket name"
+        value={formData.name || ''}
+        onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+        autoFocus={editing === 'new'}
+      />
+      <div className={styles.managerFieldGrid}>
+        <input className={styles.feInput} type="number" min="1" step="1" placeholder="Priority" value={formData.priority ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))} />
+        <input className={styles.feInput} type="number" step="0.01" placeholder="Current balance" value={formData.balance ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, balance: e.target.value }))} />
+        <input className={styles.feInput} type="number" step="0.01" placeholder="Target" value={formData.target ?? ''} onChange={(e) => setFormData((prev) => ({ ...prev, target: e.target.value }))} />
+      </div>
+      <div className={styles.feActions}>
+        <button className={styles.feSaveBtn} onClick={saveBucket}>Save</button>
+        <button className={styles.feCancelBtn} onClick={() => setEditing(null)}>Cancel</button>
+      </div>
+    </div>
+  );
+
   return (
     <div>
       {editableBuckets.map((bucket) => (
         editing === bucket.id ? (
-          <div key={bucket.id} className={styles.feEditForm}>
-            <input
-              className={styles.feInput}
-              placeholder="Bucket name"
-              value={formData.name || ''}
-              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-            />
-
-            <div className={styles.managerFieldGrid}>
-              <input
-                className={styles.feInput}
-                type="number"
-                min="1"
-                step="1"
-                placeholder="Priority"
-                value={formData.priority ?? ''}
-                onChange={(e) => setFormData((prev) => ({ ...prev, priority: e.target.value }))}
-              />
-              <input
-                className={styles.feInput}
-                type="number"
-                step="0.01"
-                placeholder="Current balance"
-                value={formData.balance ?? ''}
-                onChange={(e) => setFormData((prev) => ({ ...prev, balance: e.target.value }))}
-              />
-              <input
-                className={styles.feInput}
-                type="number"
-                step="0.01"
-                placeholder="Target"
-                value={formData.target ?? ''}
-                onChange={(e) => setFormData((prev) => ({ ...prev, target: e.target.value }))}
-              />
-            </div>
-
-            <div className={styles.feActions}>
-              <button className={styles.feSaveBtn} onClick={saveBucket}>Save</button>
-              <button className={styles.feCancelBtn} onClick={() => setEditing(null)}>Cancel</button>
-            </div>
-          </div>
+          <div key={bucket.id}>{bucketEditor}</div>
         ) : (
           <div key={bucket.id} className={styles.feRow}>
             <div className={styles.feLeft}>
@@ -1094,10 +1160,15 @@ function SavingsBucketManager({ buckets, onSave }) {
             </div>
             <div className={styles.feButtons}>
               <button className={styles.feEditBtn} onClick={() => startEdit(bucket)}>Edit</button>
+              <button className={styles.feDeleteBtn} onClick={() => deleteBucket(bucket.id)}>Delete</button>
             </div>
           </div>
         )
       ))}
+
+      {editing === 'new' ? bucketEditor : (
+        <button className={styles.addFeBtn} onClick={startNew}>+ Add Savings Bucket</button>
+      )}
     </div>
   );
 }

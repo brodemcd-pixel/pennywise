@@ -470,7 +470,6 @@ export async function seedUserDefaults(uid, defaults) {
     categoryBudgets:     defaults.categoryBudgets,
     fixedExpenses:       defaults.fixedExpenses,
     annualFixedExpenses: [],
-    personalAllocations: defaults.personalAllocations,
     accounts:            defaults.accounts,
     openingBalances:     { 'Checking': 0, 'Savings': 0 },
     creditCardPaidOff:          {},

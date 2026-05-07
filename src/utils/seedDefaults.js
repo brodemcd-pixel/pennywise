@@ -10,7 +10,6 @@ import {
   DEFAULT_FIXED_EXPENSES,
   DEFAULT_SAVINGS_BUCKETS,
   ALL_ACCOUNTS,
-  DEFAULT_PERSONAL_ALLOCATIONS,
   toMonthKey,
 } from './constants.js';
 
@@ -45,8 +44,7 @@ export async function maybeRunFirstLoginSeed(userUid, dataUid) {
     fixedExpenses:       DEFAULT_FIXED_EXPENSES,
     savingsBuckets:      DEFAULT_SAVINGS_BUCKETS,
     accounts:            ALL_ACCOUNTS,
-    personalAllocations: DEFAULT_PERSONAL_ALLOCATIONS,
-    budgetStartMonthKey: currentMonthKey, // Step 4: rollover is 0 at/before this month
+    budgetStartMonthKey: currentMonthKey,
   });
 
   // Write household code so a partner can link to this account

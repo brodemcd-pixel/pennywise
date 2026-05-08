@@ -733,6 +733,7 @@ export default function MonthView({ monthKey }) {
         creditCards={Array.isArray(d.settings?.creditCards)
           ? d.settings.creditCards
           : []}
+        categories={Object.keys(d.categoryBudgets || {})}
         onSave={(data) => handleExpenseSave(data, editExpense?.id)}
         onClose={() => {
           setShowExpenseForm(false);

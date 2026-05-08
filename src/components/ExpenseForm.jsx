@@ -1,5 +1,4 @@
 import { useEffect, useId, useState } from 'react';
-import { CATEGORY_GROUPS } from '../utils/constants.js';
 import { useDialogA11y } from '../hooks/useDialogA11y.js';
 import {
   getEditableAmountValue,
@@ -28,12 +27,14 @@ const DEFAULT_BANK_ACCOUNT_OPTIONS = [
 ];
 
 const DEFAULT_CREDIT_CARDS = [];
+const DEFAULT_CATEGORIES = [];
 
 export default function ExpenseForm({
   open,
   initial = null,
   bankAccounts = DEFAULT_BANK_ACCOUNT_OPTIONS,
   creditCards = DEFAULT_CREDIT_CARDS,
+  categories = DEFAULT_CATEGORIES,
   onSave,
   onClose,
 }) {
@@ -222,12 +223,8 @@ export default function ExpenseForm({
               disabled={saving}
             >
               <option value="">Select category...</option>
-              {Object.entries(CATEGORY_GROUPS).map(([groupName, categories]) => (
-                <optgroup key={groupName} label={groupName}>
-                  {categories.map((category) => (
-                    <option key={category} value={category}>{category}</option>
-                  ))}
-                </optgroup>
+              {categories.map((category) => (
+                <option key={category} value={category}>{category}</option>
               ))}
             </select>
             {errors.category && <span className={styles.errorMsg}>{errors.category}</span>}
